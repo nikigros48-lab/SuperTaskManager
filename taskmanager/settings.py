@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     'apps.authorization',
     'apps.info',
     'apps.api',
+    'rest_framework',
 ]
 
 MIDDLEWARE = [
@@ -112,3 +113,9 @@ LOGIN_URL = 'authorization:login'
 LOGIN_REDIRECT_URL = 'tasks:task_list'
 
 LOGOUT_REDIRECT_URL = 'info:home'
+
+
+REST_FRAMEWORK = {
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 10,
+}

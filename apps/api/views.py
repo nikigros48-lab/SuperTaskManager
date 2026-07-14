@@ -1,3 +1,57 @@
-from django.shortcuts import render
+from rest_framework import permissions, viewsets
+from django.contrib.auth.models import User
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework.request import Request
+from rest_framework.reverse import reverse
 
-# Create your views here.
+from apps.tasks.models import Task
+from apps.tasks.serializers import TaskSerializer, UserSerializer
+
+
+# class TaskListView(generics.ListCreateAPIView):
+#     queryset = Task.objects.all()
+#     serializer_class = TaskSerializer
+#     permission_classes = [permissions.IsAuthenticated]
+#
+#     def perform_create(self, serializer):
+#         serializer.save(author=self.request.user)
+
+# class TaskDetailView(generics.RetrieveUpdateDestroyAPIView):
+#     permission_classes = [permissions.IsAuthenticated]
+#     queryset = Task.objects.all()
+#     serializer_class = TaskSerializer
+
+
+class TaskViewSet(viewsets.ModelViewSet):
+    queryset = Task.objects.all()
+    serializer_class = TaskSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def perform_create(self, serializer):
+        serializer.save(author=self.request.user)
+
+
+# class UserListView(generics.ListAPIView):
+#     permission_classes = [permissions.IsAuthenticated]
+#     queryset = User.objects.all()
+#     serializer_class = UserSerializer
+#
+#
+# class UserDetailView(generics.RetrieveAPIView):
+#     permission_classes = [permissions.IsAuthenticated]
+#     queryset = User.objects.all()
+#     serializer_class = UserSerializer
+
+
+class UserViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+
+
+@api_view(['GET'])
+def api_root(request: Request, format=None):
+    return Response({
+        "users": reverse("api:user-list", request=request, format=format),
+        "tasks": reverse("api:task-list", request=request, format=format),
+    })
