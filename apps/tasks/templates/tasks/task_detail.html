@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Информация о задаче{% endblock %}
+
+{% block header %}Информация о задаче "{{ task.title }}"{% endblock %}
+
+{% block content %}
+    <p>Приоритет: {{ task.priority }}</p>
+    <p>Статус: {% if task.completed %}Завершена{% else %}Незавершена{% endif %}</p>
+    <p>Теги: {% for tag in task.tags.all %}{{ tag.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <p>Описание: {{ task.description }}</p>
+    <p>Предполагаемые часы: {{ task.estimated_hours }}</p>
+    <form method="post" action="{% url 'tasks:switch_status' task.id %}">
+    {% csrf_token %}
+    {% if task.completed %}
+        <button type="submit" class="btn" style="font-size: 14px">Отметить невыполненной</button>
+    {% else %}
+        <button type="submit" class="btn" style="font-size: 14px">Отметить выполненной</button>
+    {% endif %}
+    </form><br>
+    <a href="{% url 'tasks:task_update' task.id %}" class="btn">Редактировать задачу</a>
+    <a href="{% url 'tasks:task_delete' task.id %}" class="btn">Удалить задачу</a>
+{% endblock %}

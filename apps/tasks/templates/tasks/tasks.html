@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Список задач{% endblock %}
+
+{% block header %}Список задач{% endblock %}
+
+{% block content %}
+    <form method="get">
+        <h2>Поиск задачи:</h2>
+        <label for="title">Название: </label>
+        <input type="text" id="title" name="title" value="{{ search_title }}"><br><br>
+        <label for="priority">Приоритет: </label>
+        <input type="text" id="priority" name="priority" value="{{ search_priority }}"><br><br>
+        <button type="submit">Найти</button>
+        <a href="{% url 'tasks:task_list' %}" style="text-decoration: none">Сбросить</a>
+    </form>
+    <br>
+    {% if tasks %}
+        <p>У вас есть следующие задачи:</p>
+        <ol>
+            {% for task in tasks %}
+                <li>
+                    <a href="{% url 'tasks:task_read' task.id %}" style="text-decoration: none; color: #2c3e50; font-weight: 500; border-bottom: 1px dotted #bdc3c7; display: inline-block; width: 200px;">{{task.title}}</a>
+                    {% if task.completed %}
+                        ✅
+                    {% else %}
+                        ❌
+                    {% endif %}
+                    ({{task.priority}})
+                </li>
+            {% endfor %}
+        </ol>
+        <a href="{% url 'tasks:task_create' %}" class="btn">Создать новую задачу</a>
+        <a href="{% url 'tasks:statistics' %}" class="btn">Статистика задач</a>
+    {% else %}
+        {% if is_search %}
+            <p>У вас нет задач с указанными параметрами!</p>
+        {% else %}
+            <p>У вас нет задач!</p>
+            <a href="{% url 'tasks:task_create' %}" class="btn">Создать первую задачу</a>
+        {% endif %}
+    {% endif %}
+{% endblock %}

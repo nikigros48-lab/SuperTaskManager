@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Поиск задач{% endblock %}
+
+{% block header %}Поиск задач{% endblock %}
+
+{% block content %}
+    <form method="get">
+        <label for="title"></label><input type="text" name="title" id="title">
+        <label for="priority"></label><input type="number" name="priority" id="priority">
+        <button type="submit">Найти</button>
+    </form>
+    {% if word or priority %}
+        <p>Результаты поиска для {% if word %}"{{ word }}"{% endif %}{% if priority %} (приоритет: {{ priority }}){% endif %}:</p>
+        {% if tasks %}
+            {% for task in tasks %}
+                <a href="{% url 'get_task' task.id %}" style="text-decoration: none; color: #2c3e50; border-bottom: 2px dotted #bdc3c7; font-size: 18px; display: inline-block; width: 200px;">{{ task.title }}</a><br>
+            {% endfor %}
+        {% else %}
+            <p>Ничего не найдено.</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}
