@@ -7,3 +7,8 @@ urlpatterns = [
     path("", include("apps.info.urls")),
     path("account/", include("apps.authorization.urls")),
 ]
+
+urlpatterns += [
+    path("api/", include("apps.api.urls")),
+    path('api/auth/', include('rest_framework.urls')),
+]

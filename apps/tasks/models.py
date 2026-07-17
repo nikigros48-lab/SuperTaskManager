@@ -4,13 +4,13 @@ from django.db import models
 
 class Task(models.Model):
     title = models.CharField(max_length=200, verbose_name="Название")
-    description = models.TextField(verbose_name="Описание")
+    description = models.TextField(verbose_name="Описание", null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     priority = models.IntegerField(default=3, choices=[(1, "Высокий"), (2, "Средний"), (3, "Низкий")], verbose_name="Приоритет")
     estimated_hours = models.IntegerField(blank=True, null=True, verbose_name="Предполагаемые часы")
     completed = models.BooleanField(default=False, verbose_name="Выполнена")
     author = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Автор", related_name="tasks")
-    category = models.ForeignKey("Category", on_delete=models.SET_NULL, null=True, verbose_name="Категория", related_name="tasks")
+    category = models.ForeignKey("Category", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Категория", related_name="tasks")
     tags = models.ManyToManyField("Tag", blank=True, related_name="tasks")
 
     class Meta:
