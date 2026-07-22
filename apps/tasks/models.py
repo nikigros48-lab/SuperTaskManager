@@ -3,10 +3,15 @@ from django.db import models
 
 
 class Task(models.Model):
+    LOW = 3
+    MEDIUM = 2
+    HIGH = 1
+    PRIORITY_CHOICES = [(LOW, "Низкий"), (MEDIUM, "Средний"), (HIGH, "Высокий")]
+
     title = models.CharField(max_length=200, verbose_name="Название")
     description = models.TextField(verbose_name="Описание", null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
-    priority = models.IntegerField(default=3, choices=[(1, "Высокий"), (2, "Средний"), (3, "Низкий")], verbose_name="Приоритет")
+    priority = models.IntegerField(default=3, choices=PRIORITY_CHOICES, verbose_name="Приоритет")
     estimated_hours = models.IntegerField(blank=True, null=True, verbose_name="Предполагаемые часы")
     completed = models.BooleanField(default=False, verbose_name="Выполнена")
     author = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Автор", related_name="tasks")
