@@ -1,49 +1,38 @@
-from multiprocessing import context
-
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render, redirect, get_object_or_404
-from django.urls import reverse, reverse_lazy
+from django.shortcuts import redirect, get_object_or_404
+from django.urls import reverse_lazy
+from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DetailView, UpdateView, DeleteView, ListView
-
 from apps.tasks.forms import TaskForm
 from apps.tasks.models import Task
 
+
 class UserTaskQuerysetMixin:
-    class Meta:
-        abstract = True
-
     def get_queryset(self) -> QuerySet[Task]:
-        return self.model.objects.filter(author=self.request.user) #type:ignore
+        return super().get_queryset().filter(author=self.request.user) #type:ignore
 
 
-class UserTaskWithTagsMixin(UserTaskQuerysetMixin):
-    def get_queryset(self):
-        return super().get_queryset().prefetch_related("tags")
-
-
-class TaskListView(LoginRequiredMixin, ListView):
+class TaskListView(LoginRequiredMixin, UserTaskQuerysetMixin, ListView):
     model = Task
     template_name = "tasks/tasks.html"
     context_object_name = "tasks"
 
     def get_queryset(self):
-        queryset = Task.objects.filter(author=self.request.user)
+        qs = super().get_queryset()
 
         title = self.request.GET.get("title", "").strip()
         priority = self.request.GET.get("priority", "").strip()
 
         if title:
-            queryset = queryset.filter(title__icontains=title)
-        if priority:
-            try:
-                priority = int(priority)
-                queryset = queryset.filter(priority__icontains=priority)
-            except ValueError:
-                pass
-        return queryset
+            qs = qs.filter(title__icontains=title)
+
+        if priority.isdigit():
+            qs = qs.filter(priority=int(priority))
+
+        return qs
 
     def get_context_data(self, **kwargs):
         context_data = super().get_context_data(**kwargs)
@@ -64,48 +53,44 @@ class TaskCreateView(LoginRequiredMixin, CreateView):
         form.instance.author = self.request.user
         return super().form_valid(form)
 
-    def get_success_url(self):
-        return reverse("tasks:task_read", kwargs={"pk": self.object.pk})
 
-
-class TaskReadView(UserTaskWithTagsMixin, LoginRequiredMixin, DetailView):
+class TaskReadView(LoginRequiredMixin, UserTaskQuerysetMixin, DetailView):
     model = Task
     template_name = "tasks/task_detail.html"
     context_object_name = "task"
 
+    def get_queryset(self):
+        return super().get_queryset().prefetch_related("tags")
 
-class TaskUpdateView(UserTaskWithTagsMixin, LoginRequiredMixin, UpdateView):
+
+class TaskUpdateView(LoginRequiredMixin, UserTaskQuerysetMixin, UpdateView):
     model = Task
+    form_class = TaskForm
     template_name = "tasks/task_edit.html"
     context_object_name = "task"
-    fields = "__all__"
-
-    def get_success_url(self):
-        return reverse("tasks:task_read", kwargs={"pk": self.object.pk})
 
 
-class TaskDeleteView(UserTaskQuerysetMixin, LoginRequiredMixin, DeleteView):
+class TaskDeleteView(LoginRequiredMixin, UserTaskQuerysetMixin, DeleteView):
     model = Task
     template_name = "tasks/task_delete.html"
     context_object_name = "task"
-    success_url = reverse_lazy("tasks:task_list")
+    success_url = reverse_lazy("tasks:list")
 
 
 @login_required
+@require_POST
 def switch_status_task(request:HttpRequest, pk) -> HttpResponse:
-    if request.method == "POST":
-        task = get_object_or_404(Task, pk=pk, author=request.user)
-        task.completed = not task.completed
-        task.save()
-    return redirect("tasks:task_read", pk=pk)
+    task = get_object_or_404(Task, pk=pk, author=request.user)
+    task.completed = not task.completed
+    task.save(update_fields=["completed"])
+    return redirect("tasks:read", pk=pk)
 
 @login_required
 def statistics(request):
     tasks = Task.objects.filter(author=request.user)
-    completed_titles = [task.title for task in tasks.filter(completed=True)]
-    not_completed_titles = [task.title for task in tasks.filter(completed=False)]
-    response_text = (
-        f"Завершенные задачи: {', '.join(completed_titles) if completed_titles else 'нет'}\n"
-        f"Незавершенные задачи: {', '.join(not_completed_titles) if not_completed_titles else 'нет'}"
+    done = ", ".join(tasks.filter(completed=True).values_list("title", flat=True)) or "нет"
+    active = ", ".join(tasks.filter(completed=False).values_list("title", flat=True)) or "нет"
+    return HttpResponse(
+        f"Завершенные задачи: {done}\nНезавершенные задачи: {active}",
+        content_type="text/plain; charset=utf-8",
     )
-    return HttpResponse(response_text, content_type='text/plain; charset=utf-8')

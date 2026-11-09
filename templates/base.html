@@ -11,10 +11,15 @@
     <header>
         <ul class="nav-links">
             <li><a href="{% url 'info:home' %}">Главная</a></li>
-            <li><a href="{% url 'tasks:task_list' %}">Задачи</a></li>
+            <li><a href="{% url 'tasks:list' %}">Задачи</a></li>
             <li><a href="{% url 'info:about' %}">О нас</a></li>
             {% if user.is_authenticated %}
-                <li><a href="{% url 'authorization:logout' %}">Выйти</a></li>
+                <li>
+                    <form action="{% url 'authorization:logout' %}" method="post" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-button">Выйти</button>
+                    </form>
+                </li>
             {% else %}
                 <li><a href="{% url 'authorization:login' %}">Войти</a></li>
                 <li><a href="{% url 'authorization:register' %}">Регистрация</a></li>

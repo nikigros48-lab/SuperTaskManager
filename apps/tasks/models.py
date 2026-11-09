@@ -1,17 +1,18 @@
 from django.contrib.auth.models import User
 from django.db import models
+from django.urls import reverse
 
 
 class Task(models.Model):
-    LOW = 3
-    MEDIUM = 2
-    HIGH = 1
-    PRIORITY_CHOICES = [(LOW, "Низкий"), (MEDIUM, "Средний"), (HIGH, "Высокий")]
+    class Priority(models.IntegerChoices):
+        HIGH = 1, "Высокий"
+        MEDIUM = 2, "Средний"
+        LOW = 3, "Низкий"
 
     title = models.CharField(max_length=200, verbose_name="Название")
     description = models.TextField(verbose_name="Описание", null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
-    priority = models.IntegerField(default=3, choices=PRIORITY_CHOICES, verbose_name="Приоритет")
+    priority = models.IntegerField(default=Priority.LOW, choices=Priority.choices, verbose_name="Приоритет")
     estimated_hours = models.IntegerField(blank=True, null=True, verbose_name="Предполагаемые часы")
     completed = models.BooleanField(default=False, verbose_name="Выполнена")
     author = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Автор", related_name="tasks")
@@ -22,6 +23,9 @@ class Task(models.Model):
         ordering = ['-created_at']
         verbose_name = 'Задача'
         verbose_name_plural = 'Задачи'
+
+    def get_absolute_url(self):
+        return reverse("tasks:read", kwargs={"pk": self.pk})
 
     def __str__(self):
         return self.title

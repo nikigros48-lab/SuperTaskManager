@@ -9,6 +9,6 @@
         {{ form.as_p }}
         <p>Дата создания: <b>{{ task.created_at }}</b></p>
         <button type="submit">Сохранить</button>
-        <a href="{% url 'tasks:task_read' task.id %}" style="display: inline-block; background: #f0f0f0; border: 1px solid #a0a0a0; border-radius: 0; color: #000; text-decoration: none; padding: 2px 6px; font: 13.33px Arial, sans-serif; text-align: center; cursor: default; appearance: none; -webkit-appearance: none;">Отмена</a>
+        <a href="{% url 'tasks:read' task.id %}" style="display: inline-block; background: #f0f0f0; border: 1px solid #a0a0a0; border-radius: 0; color: #000; text-decoration: none; padding: 2px 6px; font: 13.33px Arial, sans-serif; text-align: center; cursor: default; appearance: none; -webkit-appearance: none;">Отмена</a>
     </form>
 {% endblock content %}
